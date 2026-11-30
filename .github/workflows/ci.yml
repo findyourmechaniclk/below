@@ -12,15 +12,22 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
     - uses: actions/checkout@v2
+    - name: Cache Cargo dependencies
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.cargo/registry
+          ~/.cargo/git
+        key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
     - name: Build docker image
-      run: >
+      run: >-
         docker build
         -t below
         --target builder
         .
     - name: Run tests
       # Skip tests that require host to have cgroup2
-      run: >
+      run: >-
         docker run below
         /root/.cargo/bin/cargo test
         --release
